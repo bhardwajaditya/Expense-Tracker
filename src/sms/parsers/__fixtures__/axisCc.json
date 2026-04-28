@@ -1,0 +1,18 @@
+[
+  {
+    "name": "debit_swiggy",
+    "body": "Thank you for using Axis Bank Credit Card no. XX5678 for Rs. 750.00 at SWIGGY on 26-04-26",
+    "expected": {
+      "amountPaise": 75000,
+      "direction": "debit",
+      "merchantRaw": "SWIGGY",
+      "accountMatch": { "bank": "AXIS", "kind": "credit_card", "last4": "5678" },
+      "occurredAt": "2026-04-26T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "non_matching",
+    "body": "Axis Bank: Your card statement is ready.",
+    "expected": null
+  }
+]
