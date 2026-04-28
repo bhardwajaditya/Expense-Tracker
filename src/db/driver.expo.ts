@@ -3,6 +3,7 @@ import type { DbDriver, SqlParam } from './driver';
 
 export function openDevice(path: string = 'expense-tracker.db'): DbDriver {
   const db = SQLite.openDatabaseSync(path);
+  db.execSync('PRAGMA foreign_keys = ON');
   return {
     exec: (sql) => { db.execSync(sql); },
     run: (sql, params = []) => {

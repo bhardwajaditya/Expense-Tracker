@@ -3,6 +3,7 @@ import type { DbDriver, SqlParam } from './driver';
 
 export function openDriver(_path?: string): DbDriver {
   const db = new Database(':memory:');
+  db.pragma('foreign_keys = ON');
   return {
     exec: (sql) => { db.exec(sql); },
     run: (sql, params = []) => {
