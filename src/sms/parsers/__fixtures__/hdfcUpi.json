@@ -1,0 +1,40 @@
+[
+  {
+    "name": "debit_basic",
+    "body": "Sent Rs.450.00 From HDFC Bank A/C *1234 To ZOMATO On 26-04-26 Ref 412345678901 Not You? Call 18002586161/SMS BLOCK UPI to 7308080808",
+    "expected": {
+      "amountPaise": 45000,
+      "direction": "debit",
+      "merchantRaw": "ZOMATO",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1234" },
+      "occurredAt": "2026-04-26T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "debit_amount_with_comma",
+    "body": "Sent Rs.1,250.00 From HDFC Bank A/C *1234 To AMAZON PAY INDIA On 26-04-26 Ref 999",
+    "expected": {
+      "amountPaise": 125000,
+      "direction": "debit",
+      "merchantRaw": "AMAZON PAY INDIA",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1234" },
+      "occurredAt": "2026-04-26T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "credit_basic",
+    "body": "Received Rs.5,000.00 in HDFC Bank A/C *1234 from JOHN DOE on 26-04-26",
+    "expected": {
+      "amountPaise": 500000,
+      "direction": "credit",
+      "merchantRaw": "JOHN DOE",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1234" },
+      "occurredAt": "2026-04-26T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "non_matching",
+    "body": "Your HDFC balance is Rs.12345.67 as on 26-04-26",
+    "expected": null
+  }
+]
