@@ -5,8 +5,12 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "platforms": ["android"],
+    "plugins": [
+      ["expo-build-properties", { "android": { "compileSdkVersion": 34, "targetSdkVersion": 34, "minSdkVersion": 24 } }]
+    ],
     "android": {
-      "package": "com.aditya.expensetracker"
+      "package": "com.aditya.expensetracker",
+      "permissions": ["READ_SMS", "RECEIVE_SMS"]
     }
   }
 }
