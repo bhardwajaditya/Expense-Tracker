@@ -33,7 +33,7 @@ export default function TransactionDetailScreen({ route }: Props) {
     }
     setPickerOpen(false);
     setTxn(getTransaction(db, id));
-    if (bulkPast && applied > 1) {
+    if (bulkPast && applied >= 1) {
       Alert.alert('Applied', `Recategorized ${applied} past transactions from this merchant.`);
     }
   }
