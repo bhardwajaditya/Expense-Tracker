@@ -1,20 +1,32 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import RootNavigator from './app/navigation/RootNavigator';
+import { getDb } from './src/db';
+import { seedBuiltinCategories } from './src/db/categories';
+import { registerAllParsers } from './src/sms/registerParsers';
+import { checkSmsPermission } from './src/permissions';
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+  const [ready, setReady] = useState(false);
+  const [initialRoute, setInitialRoute] = useState<'Onboarding' | 'Transactions'>('Onboarding');
+
+  useEffect(() => {
+    (async () => {
+      const db = getDb();
+      seedBuiltinCategories(db);
+      registerAllParsers();
+      const granted = await checkSmsPermission();
+      setInitialRoute(granted ? 'Transactions' : 'Onboarding');
+      setReady(true);
+    })();
+  }, []);
+
+  if (!ready) {
+    return <View style={styles.center}><ActivityIndicator size="large" /></View>;
+  }
+  return <RootNavigator initialRoute={initialRoute} />;
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
