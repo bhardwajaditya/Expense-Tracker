@@ -1,5 +1,6 @@
 // src/sms/senders.ts
-export type Bank = 'HDFC' | 'AXIS';
+import type { Bank } from './types';
+export type { Bank };
 
 export function matchSender(rawSender: string): Bank | null {
   const s = rawSender.toUpperCase();
