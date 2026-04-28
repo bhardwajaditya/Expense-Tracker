@@ -93,3 +93,24 @@ test('updateTransactionCategory persists', () => {
   const t = getTransaction(db, ins.id);
   expect(t!.category_id).toBe(miscId);
 });
+
+test('fuzzy dedupe matches across IST day boundary correctly', () => {
+  // Stored at 2026-04-26T18:30:00Z = IST 2026-04-27 00:00 (IST day = 2026-04-27).
+  // With buggy SQL (substr date): stored "date" = UTC 2026-04-26.
+  // Incoming on IST 2026-04-28. ±1 IST window = [2026-04-27, 2026-04-29].
+  // Buggy: stored UTC date 2026-04-26 NOT in [2026-04-27, 2026-04-29] → misses → WRONG.
+  // Fixed: stored IST date 2026-04-27 IS in [2026-04-27, 2026-04-29] → matches → CORRECT.
+  insertTransaction(db, {
+    occurredAt: '2026-04-26T18:30:00.000Z',
+    amountPaise: 12345, direction: 'debit', accountId,
+    categoryId: null, merchantRaw: 'X', merchantNorm: 'x',
+    source: 'sms', sourceRef: 'a',
+  });
+  const r = insertTransaction(db, {
+    occurredAt: '2026-04-28T06:30:00.000Z',  // IST 12:00 of 2026-04-28
+    amountPaise: 12345, direction: 'debit', accountId,
+    categoryId: null, merchantRaw: 'X', merchantNorm: 'x',
+    source: 'import:hdfc', sourceRef: 'b',
+  }, { fuzzyDedupe: true });
+  expect(r.status).toBe('duplicate');
+});

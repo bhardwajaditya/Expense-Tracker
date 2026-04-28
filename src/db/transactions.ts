@@ -75,7 +75,7 @@ export function insertTransaction(
     const fuzzy = db.get<{ id: number }>(
       `SELECT id FROM transactions
        WHERE account_id = ? AND amount_paise = ? AND direction = ?
-         AND date(substr(occurred_at, 1, 10), '+5 hours', '+30 minutes')
+         AND date(datetime(occurred_at, '+5 hours', '+30 minutes'))
              BETWEEN date(?, '-1 day') AND date(?, '+1 day')
        LIMIT 1`,
       [input.accountId, input.amountPaise, input.direction, day, day]
