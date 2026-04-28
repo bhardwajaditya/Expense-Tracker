@@ -1,5 +1,5 @@
 // src/sms/registerParsers.ts
-import { registerParser } from './parse';
+import { registerParser, _resetParsers } from './parse';
 import { hdfcUpi } from './parsers/hdfcUpi';
 import { hdfcCc } from './parsers/hdfcCc';
 import { axisCc } from './parsers/axisCc';
@@ -12,4 +12,9 @@ export function registerAllParsers(): void {
   registerParser('HDFC', hdfcCc);
   registerParser('AXIS', axisCc);
   registered = true;
+}
+
+/** Reset the registered flag so registerAllParsers() will re-register after _resetParsers(). */
+export function _resetRegistered(): void {
+  registered = false;
 }
