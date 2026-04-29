@@ -36,6 +36,6 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
+# generated native folders — kept committed so EAS uses pre-generated output
+# (EAS re-applies .gitignore when packaging, so listing them here drops them)
 /ios
-/android
