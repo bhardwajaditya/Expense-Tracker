@@ -23,7 +23,7 @@ test('parses + categorizes + inserts SMS feed', () => {
   const sms = [
     { sender: 'HDFCBK', body: 'Sent Rs.450.00 From HDFC Bank A/C *1234 To ZOMATO On 26-04-26 Ref 1', receivedAt: '2026-04-26T10:00:00.000Z' },
     { sender: 'HDFCBK', body: 'Spent Rs.1,250.00 On HDFC Bank Card 1234 At AMAZON On 26-04-26', receivedAt: '2026-04-26T11:00:00.000Z' },
-    { sender: 'AxisBk', body: 'Thank you for using Axis Bank Credit Card no. XX5678 for Rs. 750.00 at SWIGGY on 26-04-26', receivedAt: '2026-04-26T12:00:00.000Z' },
+    { sender: 'AxisBk', body: 'Spent INR 750\nAxis Bank Card no. XX5678\n26-04-26 12:00:00 IST\nSWIGGY\nAvl Limit: INR 50000.00\nNot you? SMS BLOCK 5678 to 919951860002', receivedAt: '2026-04-26T12:00:00.000Z' },
     { sender: 'PROMO', body: 'unrelated promo', receivedAt: '2026-04-26T13:00:00.000Z' },
     { sender: 'HDFCBK', body: 'Your HDFC balance is Rs.12345.67 as on 26-04-26', receivedAt: '2026-04-26T14:00:00.000Z' },
   ];

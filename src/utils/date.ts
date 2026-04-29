@@ -4,6 +4,14 @@ const MONTH_NAMES: Record<string, number> = {
 };
 
 export function parseSmsDate(raw: string): string | null {
+  // Try YYYY-MM-DD (4-digit year first)
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    const year = parseInt(isoMatch[1], 10);
+    const month = parseInt(isoMatch[2], 10) - 1;
+    const day = parseInt(isoMatch[3], 10);
+    return new Date(Date.UTC(year, month, day)).toISOString();
+  }
   // Try DD-MM-YY, DD/MM/YY, DD-MM-YYYY (numeric month)
   const numericMatch = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2}|\d{4})$/);
   if (numericMatch) {

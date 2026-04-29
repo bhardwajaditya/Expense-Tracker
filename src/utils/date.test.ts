@@ -13,6 +13,9 @@ describe('parseSmsDate', () => {
   test('parses DD-MMM-YY', () => {
     expect(parseSmsDate('26-Apr-26')).toBe('2026-04-26T00:00:00.000Z');
   });
+  test('parses YYYY-MM-DD', () => {
+    expect(parseSmsDate('2026-04-29')).toBe('2026-04-29T00:00:00.000Z');
+  });
   test('returns null on unparseable', () => {
     expect(parseSmsDate('not a date')).toBeNull();
   });

@@ -1,0 +1,24 @@
+[
+  {
+    "name": "real_swiggy_no_decimal",
+    "body": "Spent Rs.1347 On HDFC Bank Card 6839 At PTM*SWIGGY IN On 2026-04-29:10:07:30.Not You? To Block+Reissue Call 18002586161/SMS BLOCK CC 6839 to 7308080808",
+    "expected": {
+      "amountPaise": 134700,
+      "direction": "debit",
+      "merchantRaw": "PTM*SWIGGY IN",
+      "accountMatch": { "bank": "HDFC", "kind": "credit_card", "last4": "6839" },
+      "occurredAt": "2026-04-29T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_instamart",
+    "body": "Spent Rs.397 On HDFC Bank Card 6839 At PYU*Instamart Grocery On 2026-04-28:10:32:11.Not You? To Block+Reissue Call 18002586161/SMS BLOCK CC 6839 to 7308080808",
+    "expected": {
+      "amountPaise": 39700,
+      "direction": "debit",
+      "merchantRaw": "PYU*Instamart Grocery",
+      "accountMatch": { "bank": "HDFC", "kind": "credit_card", "last4": "6839" },
+      "occurredAt": "2026-04-28T00:00:00.000Z"
+    }
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "name": "real_wasteland_309",
+    "body": "Spent INR 309\nAxis Bank Card no. XX8599\n28-02-26 18:20:32 IST\nWASTELAND E\nAvl Limit: INR 370221.91\nNot you? SMS BLOCK 8599 to 919951860002",
+    "expected": {
+      "amountPaise": 30900,
+      "direction": "debit",
+      "merchantRaw": "WASTELAND E",
+      "accountMatch": { "bank": "AXIS", "kind": "credit_card", "last4": "8599" },
+      "occurredAt": "2026-02-28T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_wasteland_206",
+    "body": "Spent INR 206\nAxis Bank Card no. XX8599\n28-02-26 16:53:32 IST\nWASTELAND E\nAvl Limit: INR 370736.91\nNot you? SMS BLOCK 8599 to 919951860002",
+    "expected": {
+      "amountPaise": 20600,
+      "direction": "debit",
+      "merchantRaw": "WASTELAND E",
+      "accountMatch": { "bank": "AXIS", "kind": "credit_card", "last4": "8599" },
+      "occurredAt": "2026-02-28T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_vijay_sales",
+    "body": "Spent INR 1000\nAxis Bank Card no. XX8599\n27-02-26 21:16:21 IST\nVIJAY SALES\nAvl Limit: INR 370373.55\nNot you? SMS BLOCK 8599 to 919951860002",
+    "expected": {
+      "amountPaise": 100000,
+      "direction": "debit",
+      "merchantRaw": "VIJAY SALES",
+      "accountMatch": { "bank": "AXIS", "kind": "credit_card", "last4": "8599" },
+      "occurredAt": "2026-02-27T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_excellent_s",
+    "body": "Spent INR 19100\nAxis Bank Card no. XX8599\n21-02-26 15:35:12 IST\nEXCELLENT S\nAvl Limit: INR 451569.89\nNot you? SMS BLOCK 8599 to 919951860002",
+    "expected": {
+      "amountPaise": 1910000,
+      "direction": "debit",
+      "merchantRaw": "EXCELLENT S",
+      "accountMatch": { "bank": "AXIS", "kind": "credit_card", "last4": "8599" },
+      "occurredAt": "2026-02-21T00:00:00.000Z"
+    }
+  }
+]

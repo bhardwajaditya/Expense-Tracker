@@ -3,20 +3,26 @@ import type { Parser } from '../types';
 import { parseAmountString } from '../../utils/money';
 import { parseSmsDate } from '../../utils/date';
 
-const DEBIT = /Axis\s+Bank\s+Credit\s+Card\s+no\.?\s+XX(\d{4})\s+for\s+(Rs\.?\s*[\d,]+(?:\.\d+)?)\s+at\s+(.+?)\s+on\s+(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})/i;
+// Real Axis Bank CC debit format (multi-line):
+//   Spent INR <amount>
+//   Axis Bank Card no. XX<last4>
+//   <DD-MM-YY> <HH:MM:SS> IST
+//   <MERCHANT>
+//   Avl Limit: INR <balance>
+const REAL_DEBIT = /Spent\s+INR\s+([\d,]+(?:\.\d+)?)\s+Axis\s+Bank\s+Card\s+no\.?\s+XX(\d{4})\s+(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})\s+\d{1,2}:\d{2}:\d{2}\s+IST\s+(.+?)\s+Avl\s+Limit/i;
 
 export const axisCc: Parser = (body, _receivedAt) => {
-  const m = body.match(DEBIT);
+  const m = body.match(REAL_DEBIT);
   if (!m) return null;
-  const amountPaise = parseAmountString(m[2]);
+  const amountPaise = parseAmountString(m[1]);
   if (amountPaise === null) return null;
-  const occurredAt = parseSmsDate(m[4]);
+  const occurredAt = parseSmsDate(m[3]);
   if (!occurredAt) return null;
   return {
     occurredAt,
     amountPaise,
     direction: 'debit',
-    accountMatch: { bank: 'AXIS', kind: 'credit_card', last4: m[1] },
-    merchantRaw: m[3].trim(),
+    accountMatch: { bank: 'AXIS', kind: 'credit_card', last4: m[2] },
+    merchantRaw: m[4].trim(),
   };
 };

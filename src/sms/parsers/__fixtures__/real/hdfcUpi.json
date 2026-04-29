@@ -1,0 +1,68 @@
+[
+  {
+    "name": "real_debit_short_name",
+    "body": "Sent Rs.166.00\nFrom HDFC Bank A/C *1267\nTo NOWAN  ALI\nOn 27/04/26\nRef 611748617932\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+    "expected": {
+      "amountPaise": 16600,
+      "direction": "debit",
+      "merchantRaw": "NOWAN  ALI",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
+      "occurredAt": "2026-04-27T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_debit_large",
+    "body": "Sent Rs.4500.00\nFrom HDFC Bank A/C *1267\nTo SAHIL MALHOTRA\nOn 26/04/26\nRef 204837655806\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+    "expected": {
+      "amountPaise": 450000,
+      "direction": "debit",
+      "merchantRaw": "SAHIL MALHOTRA",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
+      "occurredAt": "2026-04-26T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_debit_meraki",
+    "body": "Sent Rs.1320.00\nFrom HDFC Bank A/C *1267\nTo MERAKI KITCHENS\nOn 11/04/26\nRef 610184127267\nNot You?\nCall 18002586161/SMS BLOCK UPI to 7308080808",
+    "expected": {
+      "amountPaise": 132000,
+      "direction": "debit",
+      "merchantRaw": "MERAKI KITCHENS",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
+      "occurredAt": "2026-04-11T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_credit_alert_ybl",
+    "body": "Credit Alert!\nRs.1030.00 credited to HDFC Bank A/c XX1267 on 20-04-26 from VPA 9871274410@ybl (UPI 612499924273)",
+    "expected": {
+      "amountPaise": 103000,
+      "direction": "credit",
+      "merchantRaw": "9871274410@ybl",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
+      "occurredAt": "2026-04-20T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_credit_alert_ptyes",
+    "body": "Credit Alert!\nRs.1030.00 credited to HDFC Bank A/c XX1267 on 20-04-26 from VPA 8467948479@ptyes (UPI 603125402162)",
+    "expected": {
+      "amountPaise": 103000,
+      "direction": "credit",
+      "merchantRaw": "8467948479@ptyes",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
+      "occurredAt": "2026-04-20T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "real_credit_alert_ptaxis",
+    "body": "Credit Alert!\nRs.550.00 credited to HDFC Bank A/c XX1267 on 25-04-26 from VPA 9557915867@ptaxis (UPI 611519350919)",
+    "expected": {
+      "amountPaise": 55000,
+      "direction": "credit",
+      "merchantRaw": "9557915867@ptaxis",
+      "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
+      "occurredAt": "2026-04-25T00:00:00.000Z"
+    }
+  }
+]
