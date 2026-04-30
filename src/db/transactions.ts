@@ -146,3 +146,108 @@ export function bulkAssignCategoryByMerchant(db: DbDriver, merchantNorm: string,
   );
   return r.changes;
 }
+
+// ─── Reports helpers ─────────────────────────────────────────────────────────
+
+export interface CategorySum {
+  categoryId: number | null;
+  categoryName: string;     // 'Misc' for null categoryId
+  totalPaise: number;
+  count: number;
+}
+
+export interface AccountSum {
+  accountId: number;
+  accountName: string;
+  totalPaise: number;
+  count: number;
+}
+
+export interface MonthlyTotal {
+  monthIso: string;          // 'YYYY-MM' in IST
+  totalPaise: number;
+  count: number;
+}
+
+/**
+ * Sum debits by category in [fromIso, toIso). Includes a synthetic
+ * row with categoryId=null for uncategorized (Misc) transactions.
+ * Returns rows sorted by totalPaise DESC.
+ */
+export function sumDebitsByCategory(db: DbDriver, fromIso: string, toIso: string): CategorySum[] {
+  const rows = db.all<{ category_id: number | null; name: string; total: number; cnt: number }>(
+    `SELECT t.category_id, COALESCE(c.name, 'Misc') as name, SUM(t.amount_paise) as total, COUNT(*) as cnt
+     FROM transactions t
+     LEFT JOIN categories c ON c.id = t.category_id
+     WHERE t.direction = 'debit' AND t.occurred_at >= ? AND t.occurred_at < ?
+     GROUP BY t.category_id
+     ORDER BY total DESC`,
+    [fromIso, toIso]
+  );
+  return rows.map(r => ({
+    categoryId: r.category_id,
+    categoryName: r.name,
+    totalPaise: r.total,
+    count: r.cnt,
+  }));
+}
+
+/**
+ * Sum debits by account in [fromIso, toIso). Sorted by totalPaise DESC.
+ */
+export function sumDebitsByAccount(db: DbDriver, fromIso: string, toIso: string): AccountSum[] {
+  const rows = db.all<{ account_id: number; name: string; total: number; cnt: number }>(
+    `SELECT t.account_id, a.name, SUM(t.amount_paise) as total, COUNT(*) as cnt
+     FROM transactions t
+     JOIN accounts a ON a.id = t.account_id
+     WHERE t.direction = 'debit' AND t.occurred_at >= ? AND t.occurred_at < ?
+     GROUP BY t.account_id
+     ORDER BY total DESC`,
+    [fromIso, toIso]
+  );
+  return rows.map(r => ({
+    accountId: r.account_id,
+    accountName: r.name,
+    totalPaise: r.total,
+    count: r.cnt,
+  }));
+}
+
+/**
+ * Returns last `monthsBack` IST-month totals (debits only), oldest to newest.
+ * Each row has monthIso='YYYY-MM' and totalPaise/count for that IST calendar month.
+ */
+export function monthlyDebitTotals(db: DbDriver, monthsBack: number, asOfIso?: string): MonthlyTotal[] {
+  // Compute the reference date in IST
+  const refMs = asOfIso ? new Date(asOfIso).getTime() : Date.now();
+  const refIst = new Date(refMs + 5.5 * 60 * 60 * 1000);
+  const refYear = refIst.getUTCFullYear();
+  const refMonth = refIst.getUTCMonth(); // 0-based
+
+  // Build the list of months we want (oldest to newest)
+  const months: string[] = [];
+  for (let i = monthsBack - 1; i >= 0; i--) {
+    let year = refYear;
+    let month = refMonth - i;
+    while (month < 0) { month += 12; year -= 1; }
+    const mm = String(month + 1).padStart(2, '0');
+    months.push(`${year}-${mm}`);
+  }
+
+  // Query all matching months from DB
+  const rows = db.all<{ month_iso: string; total: number; cnt: number }>(
+    `SELECT substr(date(datetime(occurred_at, '+5 hours', '+30 minutes')), 1, 7) as month_iso,
+            SUM(amount_paise) as total, COUNT(*) as cnt
+     FROM transactions
+     WHERE direction = 'debit'
+     GROUP BY month_iso`,
+    []
+  );
+  const dbMap = new Map<string, { total: number; cnt: number }>();
+  for (const r of rows) dbMap.set(r.month_iso, { total: r.total, cnt: r.cnt });
+
+  return months.map(m => {
+    const d = dbMap.get(m);
+    return { monthIso: m, totalPaise: d ? d.total : 0, count: d ? d.cnt : 0 };
+  });
+}

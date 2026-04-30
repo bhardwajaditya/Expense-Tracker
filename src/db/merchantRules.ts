@@ -28,3 +28,7 @@ export function getRuleForMerchant(db: DbDriver, merchantNorm: string): Merchant
 export function listLearnedRules(db: DbDriver): MerchantRule[] {
   return db.all<MerchantRule>(`SELECT * FROM merchant_rules WHERE source = 'learned' ORDER BY pattern`);
 }
+
+export function deleteRule(db: DbDriver, id: number): void {
+  db.run('DELETE FROM merchant_rules WHERE id = ?', [id]);
+}

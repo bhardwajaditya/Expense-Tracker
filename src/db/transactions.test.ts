@@ -1,10 +1,11 @@
 import { openDriver } from './driver';
 import { runMigrations } from './migrations';
 import { findOrCreateAccount } from './accounts';
-import { seedBuiltinCategories, getMiscCategoryId } from './categories';
+import { seedBuiltinCategories, getMiscCategoryId, getCategoryByName } from './categories';
 import {
   makeDedupeKey, insertTransaction, listTransactions,
   updateTransactionCategory, getTransaction,
+  sumDebitsByCategory, sumDebitsByAccount, monthlyDebitTotals,
 } from './transactions';
 import type { DbDriver } from './driver';
 
@@ -113,4 +114,92 @@ test('fuzzy dedupe matches across IST day boundary correctly', () => {
     source: 'import:hdfc', sourceRef: 'b',
   }, { fuzzyDedupe: true });
   expect(r.status).toBe('duplicate');
+});
+
+// ─── sumDebitsByCategory ─────────────────────────────────────────────────────
+
+test('sumDebitsByCategory: empty DB returns []', () => {
+  const result = sumDebitsByCategory(db, '2026-01-01T00:00:00.000Z', '2026-12-31T00:00:00.000Z');
+  expect(result).toEqual([]);
+});
+
+test('sumDebitsByCategory: credits not counted', () => {
+  insertTransaction(db, { occurredAt: '2026-04-10T10:00:00.000Z', amountPaise: 50000, direction: 'credit', accountId, categoryId: null, merchantRaw: 'SALARY', merchantNorm: 'salary', source: 'sms', sourceRef: 'c1' });
+  const result = sumDebitsByCategory(db, '2026-04-01T00:00:00.000Z', '2026-05-01T00:00:00.000Z');
+  expect(result).toEqual([]);
+});
+
+test('sumDebitsByCategory: uncategorized rolled to Misc', () => {
+  insertTransaction(db, { occurredAt: '2026-04-10T10:00:00.000Z', amountPaise: 30000, direction: 'debit', accountId, categoryId: null, merchantRaw: 'UNKNOWN', merchantNorm: 'unknown', source: 'sms', sourceRef: 'd1' });
+  const result = sumDebitsByCategory(db, '2026-04-01T00:00:00.000Z', '2026-05-01T00:00:00.000Z');
+  expect(result).toHaveLength(1);
+  expect(result[0].categoryId).toBeNull();
+  expect(result[0].categoryName).toBe('Misc');
+  expect(result[0].totalPaise).toBe(30000);
+});
+
+test('sumDebitsByCategory: sorted DESC by total, date filter works', () => {
+  const food = getCategoryByName(db, 'Food')!;
+  const transport = getCategoryByName(db, 'Transport')!;
+  insertTransaction(db, { occurredAt: '2026-04-05T10:00:00.000Z', amountPaise: 10000, direction: 'debit', accountId, categoryId: food.id, merchantRaw: 'SWIGGY', merchantNorm: 'swiggy', source: 'sms', sourceRef: 'f1' });
+  insertTransaction(db, { occurredAt: '2026-04-06T10:00:00.000Z', amountPaise: 5000, direction: 'debit', accountId, categoryId: food.id, merchantRaw: 'ZOMATO', merchantNorm: 'zomato', source: 'sms', sourceRef: 'f2' });
+  insertTransaction(db, { occurredAt: '2026-04-07T10:00:00.000Z', amountPaise: 20000, direction: 'debit', accountId, categoryId: transport.id, merchantRaw: 'UBER', merchantNorm: 'uber', source: 'sms', sourceRef: 't1' });
+  // Out-of-range: should not be counted
+  insertTransaction(db, { occurredAt: '2026-03-01T10:00:00.000Z', amountPaise: 99999, direction: 'debit', accountId, categoryId: food.id, merchantRaw: 'OLD', merchantNorm: 'old', source: 'sms', sourceRef: 'old1' });
+  const result = sumDebitsByCategory(db, '2026-04-01T00:00:00.000Z', '2026-05-01T00:00:00.000Z');
+  expect(result[0].categoryName).toBe('Transport');
+  expect(result[0].totalPaise).toBe(20000);
+  expect(result[1].categoryName).toBe('Food');
+  expect(result[1].totalPaise).toBe(15000);
+  expect(result[1].count).toBe(2);
+});
+
+// ─── sumDebitsByAccount ───────────────────────────────────────────────────────
+
+test('sumDebitsByAccount: empty DB returns []', () => {
+  const result = sumDebitsByAccount(db, '2026-01-01T00:00:00.000Z', '2026-12-31T00:00:00.000Z');
+  expect(result).toEqual([]);
+});
+
+test('sumDebitsByAccount: credits not counted, sorted DESC', () => {
+  const acc2 = findOrCreateAccount(db, { bank: 'AXIS', kind: 'credit_card', last4: '1234', suggestedName: 'AXIS CC' }).id;
+  insertTransaction(db, { occurredAt: '2026-04-05T10:00:00.000Z', amountPaise: 5000, direction: 'debit', accountId, categoryId: null, merchantRaw: 'A', merchantNorm: 'a', source: 'sms', sourceRef: 'a1' });
+  insertTransaction(db, { occurredAt: '2026-04-06T10:00:00.000Z', amountPaise: 15000, direction: 'debit', accountId: acc2, categoryId: null, merchantRaw: 'B', merchantNorm: 'b', source: 'sms', sourceRef: 'b1' });
+  insertTransaction(db, { occurredAt: '2026-04-07T10:00:00.000Z', amountPaise: 99999, direction: 'credit', accountId, categoryId: null, merchantRaw: 'SAL', merchantNorm: 'sal', source: 'sms', sourceRef: 'sal1' });
+  const result = sumDebitsByAccount(db, '2026-04-01T00:00:00.000Z', '2026-05-01T00:00:00.000Z');
+  expect(result).toHaveLength(2);
+  expect(result[0].accountName).toBe('AXIS CC');
+  expect(result[0].totalPaise).toBe(15000);
+  expect(result[1].accountName).toBe('HDFC UPI');
+  expect(result[1].totalPaise).toBe(5000);
+});
+
+// ─── monthlyDebitTotals ───────────────────────────────────────────────────────
+
+test('monthlyDebitTotals: returns N rows even with empty DB', () => {
+  const result = monthlyDebitTotals(db, 6, '2026-04-23T00:00:00.000Z');
+  expect(result).toHaveLength(6);
+  expect(result.every(r => r.totalPaise === 0 && r.count === 0)).toBe(true);
+  // oldest first
+  expect(result[0].monthIso).toBe('2025-11');
+  expect(result[5].monthIso).toBe('2026-04');
+});
+
+test('monthlyDebitTotals: correct IST-month bucketing, credits excluded', () => {
+  // 2026-03-31T20:00:00Z = IST 2026-04-01 01:30 → April
+  insertTransaction(db, { occurredAt: '2026-03-31T20:00:00.000Z', amountPaise: 12000, direction: 'debit', accountId, categoryId: null, merchantRaw: 'A', merchantNorm: 'a', source: 'sms', sourceRef: 'a1' });
+  // 2026-04-10T10:00:00Z → April
+  insertTransaction(db, { occurredAt: '2026-04-10T10:00:00.000Z', amountPaise: 8000, direction: 'debit', accountId, categoryId: null, merchantRaw: 'B', merchantNorm: 'b', source: 'sms', sourceRef: 'b1' });
+  // credit — should be excluded
+  insertTransaction(db, { occurredAt: '2026-04-15T10:00:00.000Z', amountPaise: 50000, direction: 'credit', accountId, categoryId: null, merchantRaw: 'SAL', merchantNorm: 'sal', source: 'sms', sourceRef: 'sal1' });
+  // 2026-03-10T10:00:00Z → March
+  insertTransaction(db, { occurredAt: '2026-03-10T10:00:00.000Z', amountPaise: 3000, direction: 'debit', accountId, categoryId: null, merchantRaw: 'C', merchantNorm: 'c', source: 'sms', sourceRef: 'c1' });
+
+  const result = monthlyDebitTotals(db, 6, '2026-04-23T00:00:00.000Z');
+  const aprRow = result.find(r => r.monthIso === '2026-04')!;
+  const marRow = result.find(r => r.monthIso === '2026-03')!;
+  expect(aprRow.totalPaise).toBe(20000);
+  expect(aprRow.count).toBe(2);
+  expect(marRow.totalPaise).toBe(3000);
+  expect(marRow.count).toBe(1);
 });
