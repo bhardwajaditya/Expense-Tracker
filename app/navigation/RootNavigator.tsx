@@ -1,28 +1,37 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import OnboardingScreen from '../screens/Onboarding';
-import TransactionsScreen from '../screens/Transactions';
 import TransactionDetailScreen from '../screens/TransactionDetail';
+import MainTabs from './MainTabs';
+import { colors } from '../theme';
 
 export type RootStackParamList = {
   Onboarding: undefined;
-  Transactions: undefined;
+  Main: undefined;
   TransactionDetail: { id: number };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export interface RootNavigatorProps {
-  initialRoute: 'Onboarding' | 'Transactions';
+  initialRoute: 'Onboarding' | 'Main';
 }
 
 export default function RootNavigator({ initialRoute }: RootNavigatorProps) {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName={initialRoute}>
+      <Stack.Navigator
+        initialRouteName={initialRoute}
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.card },
+          headerTintColor: colors.text,
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
         <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ headerShown: false }} />
-        <Stack.Screen name="Transactions" component={TransactionsScreen} options={{ title: 'Transactions' }} />
-        <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} options={{ title: 'Transaction' }} />
+        <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
+        <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} options={{ title: 'Transaction', presentation: 'card' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

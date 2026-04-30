@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { View, Text, Button, ActivityIndicator, Alert, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, Alert, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { requestSmsPermission } from '../../src/permissions';
 import { readInbox } from '../../src/sms/inbox';
 import { backfill } from '../../src/sms/backfill';
 import { getDb } from '../../src/db';
+import { colors, spacing, radius, typography } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
@@ -37,31 +38,57 @@ export default function OnboardingScreen({ navigation }: Props) {
     Alert.alert(
       'Backfill complete',
       `Imported: ${result.parsed}\nDuplicates: ${result.duplicates}\nUnparsed: ${result.unparsed}\nIgnored (non-bank): ${result.ignored}`,
-      [{ text: 'OK', onPress: () => navigation.replace('Transactions') }]
+      [{ text: 'OK', onPress: () => navigation.replace('Main') }]
     );
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Expense Tracker</Text>
+      <Text style={styles.title}>Expense{'\n'}Tracker</Text>
       <Text style={styles.body}>
-        This app reads bank SMS from HDFC and Axis to track your spending.
+        Reads bank SMS from HDFC and Axis to track your spending automatically.
         All data stays on this phone — nothing is uploaded.
       </Text>
       {busy ? (
-        <>
-          <ActivityIndicator />
-          <Text style={styles.body}>{status}</Text>
-        </>
+        <View style={styles.busyRow}>
+          <ActivityIndicator color={colors.accent} />
+          <Text style={styles.statusText}>{status}</Text>
+        </View>
       ) : (
-        <Button title="Grant access and import" onPress={onContinue} />
+        <Pressable style={styles.button} onPress={onContinue}>
+          <Text style={styles.buttonText}>Grant access and import</Text>
+        </Pressable>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: 'center' },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 16 },
-  body: { fontSize: 16, marginBottom: 24, lineHeight: 22 },
+  container: {
+    flex: 1,
+    padding: spacing.xl,
+    justifyContent: 'center',
+    backgroundColor: colors.bg,
+  },
+  title: {
+    ...typography.h1,
+    fontSize: 40,
+    color: colors.text,
+    marginBottom: spacing.lg,
+  },
+  body: {
+    ...typography.body,
+    color: colors.textSecondary,
+    marginBottom: spacing.xxl,
+    lineHeight: 22,
+  },
+  busyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  statusText: { ...typography.body, color: colors.textSecondary },
+  button: {
+    backgroundColor: colors.accent,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  buttonText: { color: '#fff', ...typography.h3 },
 });

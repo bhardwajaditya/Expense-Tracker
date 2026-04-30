@@ -8,7 +8,7 @@ import { checkSmsPermission } from './src/permissions';
 
 export default function App() {
   const [ready, setReady] = useState(false);
-  const [initialRoute, setInitialRoute] = useState<'Onboarding' | 'Transactions'>('Onboarding');
+  const [initialRoute, setInitialRoute] = useState<'Onboarding' | 'Main'>('Onboarding');
 
   useEffect(() => {
     (async () => {
@@ -16,7 +16,7 @@ export default function App() {
       seedBuiltinCategories(db);
       registerAllParsers();
       const granted = await checkSmsPermission();
-      setInitialRoute(granted ? 'Transactions' : 'Onboarding');
+      setInitialRoute(granted ? 'Main' : 'Onboarding');
       setReady(true);
     })();
   }, []);

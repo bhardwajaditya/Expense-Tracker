@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, Button, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Alert, ScrollView, Platform } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { getTransaction, updateTransactionCategory, type Transaction } from '../../src/db/transactions';
@@ -8,6 +8,7 @@ import { learnAndApply } from '../../src/categorize/learn';
 import { getDb } from '../../src/db';
 import { paiseToDisplay } from '../../src/utils/money';
 import CategoryPicker from '../components/CategoryPicker';
+import { colors, spacing, radius, typography } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TransactionDetail'>;
 
@@ -20,9 +21,16 @@ export default function TransactionDetailScreen({ route }: Props) {
     setTxn(getTransaction(getDb(), id));
   }, [id]);
 
-  if (!txn) return <View style={styles.container}><Text>Loading…</Text></View>;
+  if (!txn) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text style={styles.loadingText}>Loading…</Text>
+      </View>
+    );
+  }
 
   const cat = listCategories(getDb()).find(c => c.id === txn.category_id);
+  const isDebit = txn.direction === 'debit';
 
   function onPickCategory(categoryId: number, bulkPast: boolean) {
     const db = getDb();
@@ -39,16 +47,29 @@ export default function TransactionDetailScreen({ route }: Props) {
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.amount}>{txn.direction === 'debit' ? '-' : '+'}{paiseToDisplay(txn.amount_paise)}</Text>
-      <Text style={styles.merchant}>{txn.merchant_raw}</Text>
-      <Field label="Category" value={cat?.name ?? 'Misc (uncategorized)'} />
-      <Button title="Change category" onPress={() => setPickerOpen(true)} />
-      <Field label="When" value={new Date(txn.occurred_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} />
-      <Field label="Direction" value={txn.direction} />
-      <Field label="Source" value={txn.source} />
-      <Text style={styles.label}>Description</Text>
-      <Text style={styles.desc}>{txn.description ?? '—'}</Text>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      {/* Amount hero */}
+      <View style={[styles.card, styles.heroCard]}>
+        <Text style={[styles.amount, { color: isDebit ? colors.debit : colors.credit }]}>
+          {isDebit ? '-' : '+'}₹{paiseToDisplay(txn.amount_paise)}
+        </Text>
+        {txn.merchant_raw && (
+          <Text style={styles.merchant}>{txn.merchant_raw}</Text>
+        )}
+      </View>
+
+      {/* Details card */}
+      <View style={styles.card}>
+        <Field label="Category" value={cat?.name ?? 'Misc (uncategorized)'} />
+        <Pressable style={styles.changeCatButton} onPress={() => setPickerOpen(true)}>
+          <Text style={styles.changeCatText}>Change category</Text>
+        </Pressable>
+        <Field label="When" value={new Date(txn.occurred_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} />
+        <Field label="Direction" value={txn.direction} />
+        <Field label="Source" value={txn.source} />
+        {txn.description && <Field label="Description" value={txn.description} />}
+      </View>
+
       <CategoryPicker visible={pickerOpen} onCancel={() => setPickerOpen(false)} onPick={onPickCategory} />
     </ScrollView>
   );
@@ -56,18 +77,50 @@ export default function TransactionDetailScreen({ route }: Props) {
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
-    <View style={{ marginVertical: 6 }}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <Text style={styles.fieldValue}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
-  amount: { fontSize: 32, fontWeight: '700' },
-  merchant: { fontSize: 20, marginBottom: 16 },
-  label: { fontSize: 12, color: '#888', textTransform: 'uppercase', marginTop: 12 },
-  value: { fontSize: 16 },
-  desc: { fontSize: 16, color: '#444' },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg },
+  loadingText: { ...typography.body, color: colors.textSecondary },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+    ...Platform.select({ android: { elevation: 2 }, ios: {} }),
+  },
+  heroCard: { alignItems: 'center' },
+  amount: { ...typography.h1, marginBottom: spacing.xs },
+  merchant: { ...typography.h3, color: colors.textSecondary, textAlign: 'center' },
+  field: {
+    paddingVertical: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.divider,
+  },
+  fieldLabel: {
+    ...typography.caption,
+    textTransform: 'uppercase' as const,
+    color: colors.textSecondary,
+    marginBottom: 2,
+  },
+  fieldValue: { ...typography.body, color: colors.text },
+  changeCatButton: {
+    backgroundColor: colors.accentLight,
+    borderRadius: radius.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    alignSelf: 'flex-start',
+    marginTop: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  changeCatText: { ...typography.caption, color: colors.accent, fontWeight: '600' as const },
 });
