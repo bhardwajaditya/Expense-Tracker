@@ -51,7 +51,7 @@ export default function TransactionDetailScreen({ route }: Props) {
       {/* Amount hero */}
       <View style={[styles.card, styles.heroCard]}>
         <Text style={[styles.amount, { color: isDebit ? colors.debit : colors.credit }]}>
-          {isDebit ? '-' : '+'}₹{paiseToDisplay(txn.amount_paise)}
+          {isDebit ? '-' : '+'}{paiseToDisplay(txn.amount_paise)}
         </Text>
         {txn.merchant_raw && (
           <Text style={styles.merchant}>{txn.merchant_raw}</Text>
@@ -64,7 +64,11 @@ export default function TransactionDetailScreen({ route }: Props) {
         <Pressable style={styles.changeCatButton} onPress={() => setPickerOpen(true)}>
           <Text style={styles.changeCatText}>Change category</Text>
         </Pressable>
-        <Field label="When" value={new Date(txn.occurred_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} />
+        <Field label="When" value={new Date(txn.occurred_at).toLocaleString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })} />
         <Field label="Direction" value={txn.direction} />
         <Field label="Source" value={txn.source} />
         {txn.description && <Field label="Description" value={txn.description} />}

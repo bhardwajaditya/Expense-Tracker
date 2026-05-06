@@ -18,7 +18,7 @@ export default function TransactionRow({ txn, categoryName, onPress }: Transacti
         <Text style={styles.sub}>{categoryName}</Text>
       </View>
       <Text style={[styles.amount, { color: isDebit ? colors.debit : colors.credit }]}>
-        {isDebit ? '-' : '+'}₹{paiseToDisplay(txn.amount_paise)}
+        {isDebit ? '-' : '+'}{paiseToDisplay(txn.amount_paise)}
       </Text>
     </Pressable>
   );

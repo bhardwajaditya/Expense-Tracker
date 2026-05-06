@@ -114,7 +114,7 @@ export default function ReportsScreen() {
 
       {/* Total card */}
       <View style={styles.card}>
-        <Text style={styles.totalAmount}>{isEmpty ? '₹0.00' : `₹${paiseToDisplay(totalPaise)}`}</Text>
+        <Text style={styles.totalAmount}>{paiseToDisplay(totalPaise)}</Text>
         <Text style={styles.totalCaption}>{txnCount} transaction{txnCount !== 1 ? 's' : ''}</Text>
       </View>
 
@@ -135,7 +135,7 @@ export default function ReportsScreen() {
                   <View key={m.monthIso} style={styles.barColumn}>
                     {isMax && (
                       <Text style={styles.barTopLabel}>
-                        {`₹${paiseToDisplay(m.totalPaise)}`}
+                        {paiseToDisplay(m.totalPaise)}
                       </Text>
                     )}
                     <View style={styles.barContainer}>
@@ -158,7 +158,7 @@ export default function ReportsScreen() {
                   <Text style={styles.breakdownName}>{c.categoryName}</Text>
                   <Text style={styles.breakdownCaption}>{c.count} txn{c.count !== 1 ? 's' : ''}</Text>
                 </View>
-                <Text style={styles.breakdownAmount}>₹{paiseToDisplay(c.totalPaise)}</Text>
+                <Text style={styles.breakdownAmount}>{paiseToDisplay(c.totalPaise)}</Text>
               </View>
             ))}
             {extraCategories > 0 && (
@@ -177,7 +177,7 @@ export default function ReportsScreen() {
                     <Text style={styles.breakdownName}>{a.accountName}</Text>
                     <Text style={styles.breakdownCaption}>{a.count} txn{a.count !== 1 ? 's' : ''}</Text>
                   </View>
-                  <Text style={styles.breakdownAmount}>₹{paiseToDisplay(a.totalPaise)}</Text>
+                  <Text style={styles.breakdownAmount}>{paiseToDisplay(a.totalPaise)}</Text>
                 </View>
               ))}
             </View>
