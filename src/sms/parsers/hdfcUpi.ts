@@ -1,20 +1,21 @@
 // src/sms/parsers/hdfcUpi.ts
 import type { Parser } from '../types';
 import { parseAmountString } from '../../utils/money';
-import { parseSmsDate } from '../../utils/date';
+import { parseSmsDate, combineBodyDateWithReceivedAtTime } from '../../utils/date';
 
 const DEBIT = /Sent\s+(Rs\.?[\d,]+(?:\.\d+)?)\s+From\s+HDFC\s+Bank\s+A\/C\s+\*?(\d{4})\s+To\s+(.+?)\s+On\s+(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})/i;
 const CREDIT = /Received\s+(Rs\.?[\d,]+(?:\.\d+)?)\s+in\s+HDFC\s+Bank\s+A\/C\s+\*?(\d{4})\s+from\s+(.+?)\s+on\s+(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})/i;
 const CREDIT_ALERT = /Rs\.?([\d,]+(?:\.\d+)?)\s+credited\s+to\s+HDFC\s+Bank\s+A\/c\s+XX(\d{4})\s+on\s+(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})\s+from\s+VPA\s+(\S+)/i;
 
-export const hdfcUpi: Parser = (body, _receivedAt) => {
+export const hdfcUpi: Parser = (body, receivedAt) => {
   // Try DEBIT
   let m = body.match(DEBIT);
   if (m) {
     const amountPaise = parseAmountString(m[1]);
     if (amountPaise === null) return null;
-    const occurredAt = parseSmsDate(m[4]);
-    if (!occurredAt) return null;
+    const dateOnly = parseSmsDate(m[4]);
+    if (!dateOnly) return null;
+    const occurredAt = combineBodyDateWithReceivedAtTime(dateOnly, receivedAt);
     return {
       occurredAt,
       amountPaise,
@@ -29,8 +30,9 @@ export const hdfcUpi: Parser = (body, _receivedAt) => {
   if (m) {
     const amountPaise = parseAmountString(m[1]);
     if (amountPaise === null) return null;
-    const occurredAt = parseSmsDate(m[4]);
-    if (!occurredAt) return null;
+    const dateOnly = parseSmsDate(m[4]);
+    if (!dateOnly) return null;
+    const occurredAt = combineBodyDateWithReceivedAtTime(dateOnly, receivedAt);
     return {
       occurredAt,
       amountPaise,
@@ -45,8 +47,9 @@ export const hdfcUpi: Parser = (body, _receivedAt) => {
   if (m) {
     const amountPaise = parseAmountString(m[1]);
     if (amountPaise === null) return null;
-    const occurredAt = parseSmsDate(m[3]);
-    if (!occurredAt) return null;
+    const dateOnly = parseSmsDate(m[3]);
+    if (!dateOnly) return null;
+    const occurredAt = combineBodyDateWithReceivedAtTime(dateOnly, receivedAt);
     return {
       occurredAt,
       amountPaise,

@@ -7,7 +7,7 @@
       "direction": "debit",
       "merchantRaw": "NOWAN  ALI",
       "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
-      "occurredAt": "2026-04-27T00:00:00.000Z"
+      "occurredAt": "2026-04-27T10:00:00.000Z"
     }
   },
   {
@@ -18,7 +18,7 @@
       "direction": "debit",
       "merchantRaw": "SAHIL MALHOTRA",
       "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
-      "occurredAt": "2026-04-26T00:00:00.000Z"
+      "occurredAt": "2026-04-26T10:00:00.000Z"
     }
   },
   {
@@ -29,7 +29,7 @@
       "direction": "debit",
       "merchantRaw": "MERAKI KITCHENS",
       "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
-      "occurredAt": "2026-04-11T00:00:00.000Z"
+      "occurredAt": "2026-04-11T10:00:00.000Z"
     }
   },
   {
@@ -40,7 +40,7 @@
       "direction": "credit",
       "merchantRaw": "9871274410@ybl",
       "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
-      "occurredAt": "2026-04-20T00:00:00.000Z"
+      "occurredAt": "2026-04-20T10:00:00.000Z"
     }
   },
   {
@@ -51,7 +51,7 @@
       "direction": "credit",
       "merchantRaw": "8467948479@ptyes",
       "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
-      "occurredAt": "2026-04-20T00:00:00.000Z"
+      "occurredAt": "2026-04-20T10:00:00.000Z"
     }
   },
   {
@@ -62,7 +62,7 @@
       "direction": "credit",
       "merchantRaw": "9557915867@ptaxis",
       "accountMatch": { "bank": "HDFC", "kind": "upi", "last4": "1267" },
-      "occurredAt": "2026-04-25T00:00:00.000Z"
+      "occurredAt": "2026-04-25T10:00:00.000Z"
     }
   }
 ]

@@ -7,7 +7,7 @@
       "direction": "debit",
       "merchantRaw": "AMAZON",
       "accountMatch": { "bank": "HDFC", "kind": "credit_card", "last4": "1234" },
-      "occurredAt": "2026-04-26T00:00:00.000Z"
+      "occurredAt": "2026-04-26T10:00:00.000Z"
     }
   },
   {

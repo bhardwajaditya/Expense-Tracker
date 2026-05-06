@@ -48,3 +48,84 @@ export function istCalendarDay(isoUtc: string): string {
 export function nowIso(): string {
   return new Date().toISOString();
 }
+
+/**
+ * Parses an IST datetime in any of these formats:
+ *   "YYYY-MM-DD:HH:MM:SS"   (HDFC CC)
+ *   "DD-MM-YY HH:MM:SS"     (Axis CC, with optional " IST" suffix tolerated)
+ *   "DD/MM/YY HH:MM:SS"
+ *   "DD-MMM-YY HH:MM:SS"
+ *
+ * Returns ISO UTC string, or null if unparseable.
+ *
+ * The time-of-day is treated as IST; result is converted to UTC.
+ */
+export function parseIstDateTime(raw: string): string | null {
+  // Strip optional trailing " IST" suffix
+  const s = raw.replace(/\s+IST\s*$/i, '').trim();
+
+  // YYYY-MM-DD:HH:MM:SS
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2}):(\d{2}):(\d{2}):(\d{2})$/);
+  if (m) {
+    return istComponentsToUtc({
+      year: +m[1], month: +m[2] - 1, day: +m[3],
+      hour: +m[4], minute: +m[5], second: +m[6],
+    });
+  }
+  // DD-MM-YY[YY] HH:MM:SS  or  DD/MM/YY[YY] HH:MM:SS
+  m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2}|\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})$/);
+  if (m) {
+    let year = +m[3];
+    if (year < 100) year += 2000;
+    return istComponentsToUtc({
+      year, month: +m[2] - 1, day: +m[1],
+      hour: +m[4], minute: +m[5], second: +m[6],
+    });
+  }
+  // DD-MMM-YY[YY] HH:MM:SS
+  m = s.match(/^(\d{1,2})[-\/]([A-Za-z]{3})[-\/](\d{2}|\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})$/);
+  if (m) {
+    const month = MONTH_NAMES[m[2].toLowerCase()];
+    if (month === undefined) return null;
+    let year = +m[3];
+    if (year < 100) year += 2000;
+    return istComponentsToUtc({
+      year, month, day: +m[1],
+      hour: +m[4], minute: +m[5], second: +m[6],
+    });
+  }
+  return null;
+}
+
+function istComponentsToUtc(c: { year: number; month: number; day: number; hour: number; minute: number; second: number }): string {
+  // Build the timestamp as if components were UTC, then subtract IST offset (+5:30) to get true UTC.
+  const asUtc = Date.UTC(c.year, c.month, c.day, c.hour, c.minute, c.second);
+  const trueUtc = asUtc - 5.5 * 60 * 60 * 1000;
+  return new Date(trueUtc).toISOString();
+}
+
+/**
+ * Combines the IST calendar day from bodyDateIso (a midnight-UTC ISO string produced by
+ * parseSmsDate) with the IST time-of-day from receivedAtIso. Returns a UTC ISO string.
+ *
+ * Use this when the SMS body contains a date but no time — receivedAt's time is used as
+ * a proxy for the actual transaction time.
+ */
+export function combineBodyDateWithReceivedAtTime(bodyDateIso: string, receivedAtIso: string): string {
+  // Extract IST time-of-day from receivedAt
+  const recvIstMs = new Date(receivedAtIso).getTime() + 5.5 * 60 * 60 * 1000;
+  const recvIst = new Date(recvIstMs);
+  const istHour = recvIst.getUTCHours();
+  const istMin = recvIst.getUTCMinutes();
+  const istSec = recvIst.getUTCSeconds();
+  // Extract IST calendar day from body date
+  const dateIstMs = new Date(bodyDateIso).getTime() + 5.5 * 60 * 60 * 1000;
+  const dateIst = new Date(dateIstMs);
+  const y = dateIst.getUTCFullYear();
+  const mo = dateIst.getUTCMonth();
+  const d = dateIst.getUTCDate();
+  // Compose IST datetime and convert to UTC
+  const composedAsUtc = Date.UTC(y, mo, d, istHour, istMin, istSec);
+  const trueUtc = composedAsUtc - 5.5 * 60 * 60 * 1000;
+  return new Date(trueUtc).toISOString();
+}
