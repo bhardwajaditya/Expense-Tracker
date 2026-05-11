@@ -131,6 +131,10 @@ export function getTransaction(db: DbDriver, id: number): Transaction | null {
   return row ?? null;
 }
 
+export function deleteTransaction(db: DbDriver, id: number): void {
+  db.run(`DELETE FROM transactions WHERE id = ?`, [id]);
+}
+
 export function updateTransactionCategory(db: DbDriver, id: number, categoryId: number | null): void {
   db.run(
     `UPDATE transactions SET category_id = ?, updated_at = ? WHERE id = ?`,

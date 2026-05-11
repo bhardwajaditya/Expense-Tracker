@@ -4,7 +4,7 @@ import { findOrCreateAccount } from './accounts';
 import { seedBuiltinCategories, getMiscCategoryId, getCategoryByName } from './categories';
 import {
   makeDedupeKey, insertTransaction, listTransactions,
-  updateTransactionCategory, getTransaction,
+  updateTransactionCategory, getTransaction, deleteTransaction,
   sumDebitsByCategory, sumDebitsByAccount, monthlyDebitTotals,
 } from './transactions';
 import type { DbDriver } from './driver';
@@ -93,6 +93,17 @@ test('updateTransactionCategory persists', () => {
   updateTransactionCategory(db, ins.id, miscId);
   const t = getTransaction(db, ins.id);
   expect(t!.category_id).toBe(miscId);
+});
+
+test('deleteTransaction removes the row', () => {
+  const ins = insertTransaction(db, {
+    occurredAt: '2026-04-26T10:00:00.000Z', amountPaise: 100, direction: 'debit',
+    accountId, categoryId: null, merchantRaw: 'X', merchantNorm: 'x',
+    source: 'sms', sourceRef: '1',
+  });
+  expect(getTransaction(db, ins.id)).not.toBeNull();
+  deleteTransaction(db, ins.id);
+  expect(getTransaction(db, ins.id)).toBeNull();
 });
 
 test('fuzzy dedupe matches across IST day boundary correctly', () => {

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, Alert, ScrollView, Platform } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
-import { getTransaction, updateTransactionCategory, type Transaction } from '../../src/db/transactions';
+import { getTransaction, updateTransactionCategory, deleteTransaction, type Transaction } from '../../src/db/transactions';
 import { listCategories } from '../../src/db/categories';
 import { learnAndApply } from '../../src/categorize/learn';
 import { getDb } from '../../src/db';
@@ -12,7 +12,7 @@ import { colors, spacing, radius, typography } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TransactionDetail'>;
 
-export default function TransactionDetailScreen({ route }: Props) {
+export default function TransactionDetailScreen({ route, navigation }: Props) {
   const { id } = route.params;
   const [txn, setTxn] = useState<Transaction | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -46,6 +46,24 @@ export default function TransactionDetailScreen({ route }: Props) {
     }
   }
 
+  function onDelete() {
+    Alert.alert(
+      'Delete transaction?',
+      'This cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            deleteTransaction(getDb(), id);
+            navigation.goBack();
+          },
+        },
+      ]
+    );
+  }
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {/* Amount hero */}
@@ -73,6 +91,10 @@ export default function TransactionDetailScreen({ route }: Props) {
         <Field label="Source" value={txn.source} />
         {txn.description && <Field label="Description" value={txn.description} />}
       </View>
+
+      <Pressable onPress={onDelete} style={styles.deleteBtn}>
+        <Text style={styles.deleteText}>Delete transaction</Text>
+      </Pressable>
 
       <CategoryPicker visible={pickerOpen} onCancel={() => setPickerOpen(false)} onPick={onPickCategory} />
     </ScrollView>
@@ -127,4 +149,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   changeCatText: { ...typography.caption, color: colors.accent, fontWeight: '600' as const },
+  deleteBtn: {
+    marginTop: spacing.xl,
+    padding: spacing.md,
+    alignItems: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.debit,
+  },
+  deleteText: { color: colors.debit, fontSize: 15, fontWeight: '500' as const },
 });
