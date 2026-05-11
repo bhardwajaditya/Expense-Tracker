@@ -113,50 +113,58 @@ export default function TransactionsScreen() {
   );
 
   return (
-    <FlatList
-      style={styles.list}
-      data={grouped}
-      keyExtractor={(g) => g.day}
-      keyboardShouldPersistTaps="handled"
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onPullRefresh}
-          colors={[colors.accent]}
-          tintColor={colors.accent}
-        />
-      }
-      ListHeaderComponent={ListHeader}
-      renderItem={({ item }) => (
-        <View>
-          <Text style={styles.dayHeader}>{formatDay(item.day)}</Text>
-          {item.txns.map(t => (
-            <TransactionRow
-              key={t.id}
-              txn={t}
-              categoryName={t.category_id != null ? (categoryNameById.get(t.category_id) ?? 'Misc') : 'Misc'}
-              onPress={() => navigation.navigate('TransactionDetail', { id: t.id })}
-            />
-          ))}
-          <View style={styles.dayGap} />
-        </View>
-      )}
-      ListEmptyComponent={
-        <View style={styles.empty}>
-          {filtersActive ? (
-            <>
-              <Text style={styles.emptyText}>No matching transactions.</Text>
-              <Text style={styles.emptyHint}>Try a different search or category.</Text>
-            </>
-          ) : (
-            <>
-              <Text style={styles.emptyText}>No transactions yet.</Text>
-              <Text style={styles.emptyHint}>Pull down to refresh from SMS inbox.</Text>
-            </>
-          )}
-        </View>
-      }
-    />
+    <View style={{ flex: 1 }}>
+      <FlatList
+        style={styles.list}
+        data={grouped}
+        keyExtractor={(g) => g.day}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onPullRefresh}
+            colors={[colors.accent]}
+            tintColor={colors.accent}
+          />
+        }
+        ListHeaderComponent={ListHeader}
+        renderItem={({ item }) => (
+          <View>
+            <Text style={styles.dayHeader}>{formatDay(item.day)}</Text>
+            {item.txns.map(t => (
+              <TransactionRow
+                key={t.id}
+                txn={t}
+                categoryName={t.category_id != null ? (categoryNameById.get(t.category_id) ?? 'Misc') : 'Misc'}
+                onPress={() => navigation.navigate('TransactionDetail', { id: t.id })}
+              />
+            ))}
+            <View style={styles.dayGap} />
+          </View>
+        )}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            {filtersActive ? (
+              <>
+                <Text style={styles.emptyText}>No matching transactions.</Text>
+                <Text style={styles.emptyHint}>Try a different search or category.</Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.emptyText}>No transactions yet.</Text>
+                <Text style={styles.emptyHint}>Pull down to refresh from SMS inbox.</Text>
+              </>
+            )}
+          </View>
+        }
+      />
+      <Pressable
+        style={styles.fab}
+        onPress={() => navigation.navigate('AddTransaction')}
+      >
+        <Ionicons name="add" size={28} color="#fff" />
+      </Pressable>
+    </View>
   );
 }
 
@@ -223,4 +231,20 @@ const styles = StyleSheet.create({
   empty: { flex: 1, padding: 48, alignItems: 'center' },
   emptyText: { ...typography.h3, color: colors.textSecondary, marginBottom: spacing.sm },
   emptyHint: { ...typography.caption, color: colors.textTertiary },
+  fab: {
+    position: 'absolute',
+    bottom: spacing.xl,
+    right: spacing.xl,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
 });

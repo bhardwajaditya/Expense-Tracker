@@ -3,6 +3,7 @@ import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import RootNavigator from './app/navigation/RootNavigator';
 import { getDb } from './src/db';
 import { seedBuiltinCategories } from './src/db/categories';
+import { ensureCashAccount } from './src/db/accounts';
 import { registerAllParsers } from './src/sms/registerParsers';
 import { checkSmsPermission } from './src/permissions';
 
@@ -14,6 +15,7 @@ export default function App() {
     (async () => {
       const db = getDb();
       seedBuiltinCategories(db);
+      ensureCashAccount(db);
       registerAllParsers();
       const granted = await checkSmsPermission();
       setInitialRoute(granted ? 'Main' : 'Onboarding');

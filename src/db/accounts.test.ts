@@ -1,6 +1,6 @@
 import { openDriver } from './driver';
 import { runMigrations } from './migrations';
-import { findOrCreateAccount, listAccounts } from './accounts';
+import { findOrCreateAccount, listAccounts, ensureCashAccount } from './accounts';
 import type { DbDriver } from './driver';
 
 let db: DbDriver;
@@ -31,4 +31,12 @@ test('listAccounts returns active accounts', () => {
   findOrCreateAccount(db, { bank: 'AXIS', kind: 'credit_card', last4: '5678', suggestedName: 'Axis CC 5678' });
   const all = listAccounts(db);
   expect(all).toHaveLength(2);
+});
+
+test('ensureCashAccount creates "Cash" account, idempotent', () => {
+  const a = ensureCashAccount(db);
+  expect(a.name).toBe('Cash');
+  expect(a.kind).toBe('cash');
+  const b = ensureCashAccount(db);
+  expect(b.id).toBe(a.id);
 });

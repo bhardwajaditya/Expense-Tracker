@@ -95,6 +95,19 @@ test('updateTransactionCategory persists', () => {
   expect(t!.category_id).toBe(miscId);
 });
 
+test('insertTransaction with skipDedupe always inserts, even for identical input', () => {
+  const input = {
+    occurredAt: '2026-05-11T10:00:00.000Z', amountPaise: 100, direction: 'debit' as const,
+    accountId, categoryId: null, merchantRaw: 'manual', merchantNorm: 'manual',
+    source: 'manual' as const, sourceRef: 'manual-1',
+  };
+  const a = insertTransaction(db, input, { skipDedupe: true });
+  const b = insertTransaction(db, { ...input, sourceRef: 'manual-2' }, { skipDedupe: true });
+  expect(a.status).toBe('inserted');
+  expect(b.status).toBe('inserted');
+  expect(a.id).not.toBe(b.id);
+});
+
 test('deleteTransaction removes the row', () => {
   const ins = insertTransaction(db, {
     occurredAt: '2026-04-26T10:00:00.000Z', amountPaise: 100, direction: 'debit',

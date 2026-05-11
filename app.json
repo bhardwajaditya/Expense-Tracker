@@ -17,7 +17,8 @@
             "minSdkVersion": 24
           }
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "android": {
       "package": "com.aditya.expensetracker",

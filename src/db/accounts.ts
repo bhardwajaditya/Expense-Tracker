@@ -50,3 +50,12 @@ export function getAccount(db: DbDriver, id: number): Account | null {
   const row = db.get<any>(`SELECT * FROM accounts WHERE id = ?`, [id]);
   return row ? rowToAccount(row) : null;
 }
+
+export function ensureCashAccount(db: DbDriver): Account {
+  return findOrCreateAccount(db, {
+    bank: null,
+    kind: 'cash',
+    last4: null,
+    suggestedName: 'Cash',
+  });
+}

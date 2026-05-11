@@ -54,8 +54,27 @@ export function makeDedupeKey(input: {
 export function insertTransaction(
   db: DbDriver,
   input: InsertInput,
-  opts: { fuzzyDedupe?: boolean } = {}
+  opts: { fuzzyDedupe?: boolean; skipDedupe?: boolean } = {}
 ): InsertResult {
+  // When skipDedupe is set, bypass all dedupe checks and use a unique key
+  if (opts.skipDedupe) {
+    const uniqueKey = sha256(`skip|${input.source}|${input.sourceRef ?? ''}|${Date.now()}|${Math.random()}`);
+    const now = nowIso();
+    const r = db.run(
+      `INSERT INTO transactions
+        (occurred_at, amount_paise, direction, account_id, category_id,
+         merchant_raw, merchant_norm, description, source, source_ref,
+         dedupe_key, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        input.occurredAt, input.amountPaise, input.direction, input.accountId, input.categoryId,
+        input.merchantRaw, input.merchantNorm, input.description ?? null, input.source, input.sourceRef,
+        uniqueKey, now, now,
+      ]
+    );
+    return { status: 'inserted', id: r.lastInsertRowId };
+  }
+
   const key = makeDedupeKey({
     accountId: input.accountId,
     occurredAt: input.occurredAt,
