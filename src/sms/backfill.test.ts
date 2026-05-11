@@ -41,6 +41,23 @@ test('parses + categorizes + inserts SMS feed', () => {
   expect(zomato?.category_id).not.toBeNull();
 });
 
+test('clamps future-dated SMS body to receivedAt', () => {
+  // SMS body claims 29/12/26 (Dec 29) but arrived on 11/05/26 (May 11)
+  const sms = [{
+    sender: 'HDFCBK',
+    body: 'Sent Rs.40.00\nFrom HDFC Bank A/C *1267\nTo AKASH\nOn 29/12/26\nRef 536368049933\nNot You?',
+    receivedAt: '2026-05-11T08:00:00.000Z',
+  }];
+  const result = backfill(db, sms);
+  expect(result.parsed).toBe(1);
+  const [txn] = listTransactions(db, {});
+  // occurredAt should be clamped to receivedAt (or close — combineBodyDateWithReceivedAtTime
+  // would compose 2026-12-29 with receivedAt's time, but clamp catches it first)
+  expect(new Date(txn.occurred_at).getTime()).toBeLessThanOrEqual(
+    new Date('2026-05-11T08:00:00.000Z').getTime()
+  );
+});
+
 test('is idempotent — re-running same SMS produces no duplicates', () => {
   const sms = [
     { sender: 'HDFCBK', body: 'Sent Rs.450.00 From HDFC Bank A/C *1234 To ZOMATO On 26-04-26 Ref 1', receivedAt: '2026-04-26T10:00:00.000Z' },

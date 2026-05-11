@@ -25,11 +25,14 @@ export function backfill(db: DbDriver, sms: SmsRow[]): BackfillResult {
       ignored++;
       continue;
     }
-    const txn = parseSms(row);
+    let txn = parseSms(row);
     if (!txn) {
       unparsed++;
       logUnparsed(db, row);
       continue;
+    }
+    if (txn.occurredAt > row.receivedAt) {
+      txn = { ...txn, occurredAt: row.receivedAt };
     }
     const account = resolveSmsAccount(db, txn.accountMatch);
     const merchantNorm = normalizeMerchant(txn.merchantRaw);
